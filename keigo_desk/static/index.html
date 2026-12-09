@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Keigo Coach</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/strings.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#/write"><span class="seal" aria-hidden="true" lang="ja">敬</span><span data-t="brand">Keigo Coach</span></a>
+    <nav id="main-nav" aria-label="Navigation" data-label="navigation">
+      <a href="#/write" data-nav="write"><i class="icon pen" aria-hidden="true"></i><span data-t="desk">Writing desk</span></a>
+      <a href="#/history" data-nav="history"><i class="icon clock" aria-hidden="true"></i><span data-t="history">History</span></a>
+      <a href="#/models" data-nav="models"><i class="icon controls" aria-hidden="true"></i><span data-t="models">Models</span></a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Interface language" data-label="interfaceLang">
+      <button type="button" lang="en" data-ui="en" aria-pressed="true">English</button>
+      <button type="button" lang="ja" data-ui="ja" aria-pressed="false">日本語</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <div id="error-box" role="alert" class="notice error" hidden><span id="error-text"></span> <a id="error-models" href="#/models" data-t="modelSettings" hidden>Model settings</a></div>
+
+  <section data-page="write">
+    <header class="page-title">
+      <h1 tabindex="-1" data-t="desk">Writing desk</h1>
+      <p data-t="deskIntro">Refine your Japanese for the person you’re writing to.</p>
+    </header>
+    <div class="desk-grid">
+      <form id="draft-form" class="card paper" novalidate>
+        <div class="paper-head">
+          <h2 data-t="yourDraft">Your draft</h2>
+          <button type="button" class="text-button" id="sample"><span data-t="sample">Try an example</span><span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="paper-content">
+          <label class="field-label" for="subject"><span data-t="subject">Subject</span> <span class="optional" data-t="optional">(optional)</span></label>
+          <input id="subject" maxlength="300" data-placeholder="subjectHint" autocomplete="off">
+          <div class="body-label"><label class="field-label" for="draft" data-t="message">Message</label></div>
+          <textarea id="draft" class="lined" rows="6" spellcheck="false" maxlength="12000" data-placeholder="draftHint"></textarea>
+          <div class="paper-tools"><button type="button" class="text-button subdued" id="clear" data-t="clear" hidden>Clear draft</button><span class="count" id="character-count"></span></div>
+        </div>
+        <div class="paper-foot">
+          <div class="config-fields">
+            <label><span class="field-label" data-t="model">Model</span><select id="writing-model"></select></label>
+            <label><span class="field-label" data-t="explanationLang">Explanations</span><select id="writing-language" data-lang-select></select></label>
+          </div>
+          <div class="submit-row"><button id="submit-draft" type="submit" class="primary"><span id="submit-label" data-t="correct">Correct draft</span><span class="action-arrow" aria-hidden="true">→</span></button><span id="job-status" class="quiet" role="status"></span></div>
+        </div>
+      </form>
+      <aside class="side">
+        <section class="card level-card">
+          <h2 id="level-heading" data-t="level">Keigo level</h2>
+          <div id="levels" role="radiogroup" aria-labelledby="level-heading"></div>
+        </section>
+        <section class="tone-card">
+          <div class="tone-title"><span class="small-seal" aria-hidden="true" lang="ja">例</span><h2 data-t="tonePreview">Tone preview</h2></div>
+          <div class="tone-lines">
+            <p class="tone-before" lang="ja">資料を見てください。</p>
+            <span class="down-arrow" aria-hidden="true">↓</span>
+            <p class="tone-after" id="tone-example" lang="ja"></p>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <section class="recent">
+      <div class="section-line"><h2 data-t="recent">Recent corrections</h2><a class="text-button" href="#/history"><span data-t="allHistory">View history</span><span aria-hidden="true">→</span></a></div>
+      <div id="recent-list"></div>
+    </section>
+  </section>
+
+  <section data-page="history" hidden>
+    <header class="page-title"><h1 tabindex="-1" data-t="history">History</h1><p data-t="historyIntro">Revisit your writing, compare changes and read the explanations.</p></header>
+    <div class="history-search"><label class="field-label" for="history-query" data-t="search">Search history</label><input id="history-query" type="search" data-placeholder="searchHint"></div>
+    <div id="history-list" class="history-list"></div>
+  </section>
+
+  <section data-page="review" hidden>
+    <a class="back" href="#/history"><span aria-hidden="true">←</span> <span data-t="backHistory">History</span></a>
+    <header class="page-title review-title"><h1 id="entry-title" tabindex="-1"></h1><div id="entry-meta" class="metadata"></div></header>
+    <div class="review-grid">
+      <section class="card result-card">
+        <div class="result-tools"><div class="view-switch" role="group" data-label="reviewView">
+          <button data-view="corrected" data-t="corrected">Corrected</button>
+          <button data-view="diff" data-t="diff">Differences</button>
+          <button data-view="original" data-t="original">Original</button>
+        </div></div>
+        <div class="legend" id="diff-legend" hidden><span class="del-key" data-t="removed">Removed</span><span class="ins-key" data-t="added">Added</span></div>
+        <div class="message-result" id="result-text"></div>
+        <div class="review-actions"><button id="copy-result" class="primary" data-t="copy">Copy corrected text</button><button id="reuse" class="secondary" data-t="reuse">Correct again</button></div>
+      </section>
+      <section class="card notes-card">
+        <div class="notes-head"><h2 data-t="notes">Coach’s notes</h2><select id="review-language" data-label="explanationLang" data-lang-select></select></div>
+        <div id="notes-body"></div>
+      </section>
+    </div>
+    <div class="below-actions"><button id="delete-entry" class="text-button subdued" data-t="deleteEntry">Delete entry</button></div>
+  </section>
+
+  <section data-page="models" hidden>
+    <header class="page-title"><h1 tabindex="-1" data-t="models">Models</h1><p id="models-intro" data-t="modelsIntro">Connect Keigo Coach to your local or hosted chat model.</p></header>
+    <div class="model-layout">
+      <section class="card models-card">
+        <div class="paper-head"><h2 id="models-heading" data-t="yourModels">Your models</h2><button id="add-model" class="secondary" data-t="addModel">Add model</button></div>
+        <div id="model-list"></div>
+      </section>
+      <section class="card connection-note"><h2 id="connection-heading" data-t="connection">Connecting a model</h2><p id="connection-info" data-t="connectionInfo"></p><p id="key-info" data-t="keyInfo"></p><a id="guide-link" href="https://github.com/llm-jp/llm-jp-4-cookbook#vllm-chat-server" target="_blank" rel="noreferrer" class="text-button"><span id="guide-label" data-t="setupGuide">LLM-jp setup guide</span><span aria-hidden="true">↗</span></a></section>
+    </div>
+  </section>
+</main>
+
+<dialog id="model-dialog" aria-labelledby="model-dialog-title">
+  <form id="model-form" novalidate>
+    <h2 id="model-dialog-title"></h2>
+    <label class="field-label" for="model-name" data-t="modelName">Model name</label>
+    <input id="model-name" spellcheck="false" autocomplete="off" maxlength="300" placeholder="llm-jp/llm-jp-4.1-33b-thinking" required>
+    <p class="field-help" data-t="nameHelp"></p>
+    <label class="field-label" for="model-endpoint" data-t="endpoint">Endpoint URL</label>
+    <input id="model-endpoint" type="url" spellcheck="false" autocomplete="off" maxlength="2048" placeholder="http://127.0.0.1:8000/v1" required>
+    <p class="field-help" data-t="endpointHelp"></p>
+    <label class="field-label" for="model-key"><span data-t="apiKey">API key</span> <span class="optional" data-t="optional">(optional)</span></label>
+    <input id="model-key" type="password" spellcheck="false" autocomplete="new-password" maxlength="4096">
+    <div id="key-options" hidden><label class="check"><input id="remove-key" type="checkbox"><span data-t="removeKey">Remove saved key</span></label></div>
+    <p class="field-help" id="key-help"></p>
+    <div id="model-error" role="alert" class="form-error"></div>
+    <div class="dialog-actions"><button type="button" id="cancel-model" class="secondary" data-t="cancel">Cancel</button><button class="primary" type="submit" data-t="save">Save model</button></div>
+  </form>
+</dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2><p id="confirm-detail"></p>
+  <div class="dialog-actions"><button id="confirm-no" class="secondary" data-t="cancel">Cancel</button><button id="confirm-yes" class="primary"></button></div>
+</dialog>
+<div id="toast" role="status" class="toast" hidden></div>
+</body>
+</html>

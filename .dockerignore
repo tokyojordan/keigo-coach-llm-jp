@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+.env.*
+__pycache__
+*.py[cod]
+*.sqlite3*
+build
+dist
+tests
+scripts
